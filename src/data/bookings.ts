@@ -98,6 +98,18 @@ export const bookings: Booking[] = [
     status: "paid",
     createdAt: "2026-12-22",
   },
+  {
+    _id: "b9",
+    turfId: "t5",
+    turfName: "Pitch Point",
+    customerId: "u4",
+    customerName: "Tanvir Ahmed",
+    date: "2026-12-26",
+    startHour: 16,
+    amount: 2800,
+    status: "pending", // booked but not paid yet
+    createdAt: "2026-12-22",
+  },
 ];
 
 // One payment for every booking that was paid

@@ -1,6 +1,7 @@
 // Every booking call to the server lives here. Right now it uses demo data.
-import { bookings } from "@/data/bookings";
+import { bookings, payments } from "@/data/bookings";
 import { turfs } from "@/data/turfs";
+import type { Booking, Payment, PaymentStatus } from "@/types";
 
 // A booked slot: which day and which hour
 export interface BookedSlot {
@@ -81,4 +82,53 @@ export async function startCheckout(request: SlotRequest): Promise<{ url: string
     tx: `pi_demo_${Date.now()}`,
   });
   return { url: `/payment/success?${params.toString()}` };
+}
+
+// ---------- Customer dashboard ----------
+
+// A booking plus its payment status, for the booking history table
+export interface BookingWithPayment extends Booking {
+  paymentStatus: PaymentStatus | "unpaid";
+}
+
+function paymentOf(bookingId: string): Payment | undefined {
+  return payments.find((payment) => payment.bookingId === bookingId);
+}
+
+// The user's own bookings, newest date first.
+// Real API: GET /bookings/my  (the server reads the user id from the JWT, not from the browser)
+export async function getMyBookings(customerId: string): Promise<BookingWithPayment[]> {
+  await wait(600);
+  return bookings
+    .filter((booking) => booking.customerId === customerId)
+    .map((booking): BookingWithPayment => ({ ...booking, paymentStatus: paymentOf(booking._id)?.status ?? "unpaid" }))
+    .sort((a, b) => b.date.localeCompare(a.date) || b.startHour - a.startHour);
+}
+
+// The user's own payments, newest first
+export async function getMyPayments(customerId: string): Promise<Payment[]> {
+  await wait(600);
+  const myBookingIds = bookings.filter((b) => b.customerId === customerId).map((b) => b._id);
+  return payments
+    .filter((payment) => myBookingIds.includes(payment.bookingId))
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+// Business rule: only your own booking, and only while it is "pending" or "paid".
+// After the owner approves it, it can't be cancelled here. A paid booking gets a refund.
+// Real API: PATCH /bookings/:id/cancel
+export async function cancelBooking(bookingId: string, customerId: string): Promise<void> {
+  await wait(800);
+  const booking = bookings.find((b) => b._id === bookingId);
+  if (!booking || booking.customerId !== customerId) throw new Error("Booking not found");
+  if (booking.status !== "pending" && booking.status !== "paid") {
+    throw new Error(`A ${booking.status} booking can't be cancelled`);
+  }
+  const payment = paymentOf(bookingId);
+  if (payment) payment.status = "refunded";
+  booking.status = "cancelled"; // demo: changes the data in memory until the page reloads
+}
+
+export function canCancel(booking: Booking): boolean {
+  return booking.status === "pending" || booking.status === "paid";
 }

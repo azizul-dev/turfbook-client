@@ -44,6 +44,6 @@ export const statusBadge: Record<BookingStatus, string> = {
   pending: "badge-warning",
   paid: "badge-info",
   approved: "badge-success",
-  completed: "badge-neutral",
+  completed: "badge-accent",
   cancelled: "badge-error",
 };
