@@ -4,6 +4,7 @@
 import { users } from "@/data/users";
 import type { User } from "@/types";
 import type { LoginInput, RegisterInput } from "@/lib/validations";
+import { clearSession, saveSession } from "@/lib/session";
 
 // Password for every demo account
 export const DEMO_PASSWORD = "Demo@123";
@@ -21,6 +22,7 @@ export async function loginUser(data: LoginInput): Promise<User> {
   if (user.status === "blocked") {
     throw new Error("Your account is blocked. Please contact support.");
   }
+  saveSession(user); // the real server will set the JWT cookie here
   return user;
 }
 
@@ -29,7 +31,7 @@ export async function registerUser(data: RegisterInput): Promise<User> {
   if (users.some((u) => u.email === data.email)) {
     throw new Error("An account with this email already exists");
   }
-  return {
+  const user: User = {
     _id: `u${users.length + 1}`,
     name: data.name,
     email: data.email,
@@ -38,10 +40,19 @@ export async function registerUser(data: RegisterInput): Promise<User> {
     status: "active",
     createdAt: new Date().toISOString(),
   };
+  saveSession(user);
+  return user;
 }
 
 export async function loginWithGoogle(): Promise<User> {
   await wait(800);
   // Demo: Google login signs in as a customer. The real version uses Google sign-in.
-  return users.find((u) => u.role === "customer")!;
+  const user = users.find((u) => u.role === "customer")!;
+  saveSession(user);
+  return user;
+}
+
+export async function logoutUser(): Promise<void> {
+  // The real server will clear the JWT cookie here
+  clearSession();
 }

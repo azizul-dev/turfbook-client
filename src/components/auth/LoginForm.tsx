@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { Eye, EyeOff, LogIn, Mail, Lock } from "lucide-react";
 import { loginSchema, type LoginInput } from "@/lib/validations";
 import { DEMO_PASSWORD, loginUser } from "@/services/auth";
+import { safeRedirect } from "@/lib/session";
 import GoogleButton from "./GoogleButton";
 
 // One-click demo logins, so reviewers can test every role quickly
@@ -22,7 +23,7 @@ export default function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   // If the user came from a private page, we send them back there after login
-  const redirectTo = searchParams.get("redirect") || "";
+  const redirectTo = safeRedirect(searchParams.get("redirect")) || "";
 
   const [showPassword, setShowPassword] = useState(false);
 
