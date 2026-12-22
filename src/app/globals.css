@@ -7,41 +7,41 @@
 }
 
 /*
-  TurfBook theme: soft colors taken from a football turf.
-  - primary   = fresh grass green   (main buttons, links)
-  - secondary = deep forest green   (dark sections, footer)
-  - accent    = warm sunset apricot (highlights, ratings, offers)
-  - base      = soft cream and sage (backgrounds)
-  Use them in classes like: btn-primary, text-accent, bg-base-200
+  TurfBook theme: "turf at night under floodlights".
+  - base      = deep pitch green-black (backgrounds)
+  - primary   = fresh grass green      (main buttons, links)
+  - accent    = warm floodlight amber  (highlights, ratings, offers)
+  - secondary = darkest green          (footer)
+  Use them in classes like: bg-base-200, btn-primary, text-accent
 */
 @plugin "daisyui/theme" {
   name: "turfbook";
   default: true;
-  color-scheme: light;
+  color-scheme: dark;
 
-  --color-primary: #2f8f68;
-  --color-primary-content: #ffffff;
-  --color-secondary: #1f3b33;
-  --color-secondary-content: #f1f5ee;
-  --color-accent: #f2a65a;
-  --color-accent-content: #3b2a1a;
-  --color-neutral: #24332e;
-  --color-neutral-content: #f1f5ee;
+  --color-base-100: #0e1814; /* page background */
+  --color-base-200: #14221c; /* cards and raised sections */
+  --color-base-300: #213a30; /* borders */
+  --color-base-content: #e4eee8; /* normal text */
 
-  --color-base-100: #fbfcf8; /* page background, soft cream */
-  --color-base-200: #f1f5ee; /* section background, sage mist */
-  --color-base-300: #dfe8df; /* borders */
-  --color-base-content: #22302b; /* normal text */
+  --color-primary: #3fbf86;
+  --color-primary-content: #06231a;
+  --color-secondary: #09110e;
+  --color-secondary-content: #e4eee8;
+  --color-accent: #f4b36a;
+  --color-accent-content: #2b1a08;
+  --color-neutral: #1b2c25;
+  --color-neutral-content: #e4eee8;
 
   /* status colors (booking badges) */
-  --color-info: #6aa6d8;
-  --color-info-content: #ffffff;
-  --color-success: #4caf7d;
-  --color-success-content: #ffffff;
-  --color-warning: #f0b44c;
-  --color-warning-content: #3b2a1a;
-  --color-error: #e46f6f;
-  --color-error-content: #ffffff;
+  --color-info: #6cb4e8;
+  --color-info-content: #06192a;
+  --color-success: #4fd18f;
+  --color-success-content: #06231a;
+  --color-warning: #f3c25a;
+  --color-warning-content: #2b1d03;
+  --color-error: #f07b7b;
+  --color-error-content: #2a0808;
 
   /* shape */
   --radius-selector: 1rem; /* badges, checkboxes */

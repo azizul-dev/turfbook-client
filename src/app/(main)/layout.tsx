@@ -1,4 +1,5 @@
 import Navbar from "@/components/layout/Navbar";
+import Footer from "@/components/layout/Footer";
 
 // Layout for public pages (home, turfs, login ...).
 // "(main)" in brackets is a route group: it groups pages but does not appear in the URL.
@@ -8,6 +9,7 @@ export default function MainLayout({ children }: LayoutProps<"/">) {
     <>
       <Navbar />
       <main className="flex-1">{children}</main>
+      <Footer />
     </>
   );
 }
