@@ -1,8 +1,10 @@
-// Home page. Sections (Hero, Featured turfs ...) are added one by one.
+import Hero from "@/components/home/Hero";
+
+// Home page. Each section is its own component in src/components/home.
 export default function HomePage() {
   return (
-    <section className="flex min-h-[70vh] items-center justify-center p-8 text-center">
-      <p className="text-base-content/70">Home sections are coming next.</p>
-    </section>
+    <>
+      <Hero />
+    </>
   );
 }
