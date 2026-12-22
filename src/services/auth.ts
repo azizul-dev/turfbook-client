@@ -40,6 +40,7 @@ export async function registerUser(data: RegisterInput): Promise<User> {
     status: "active",
     createdAt: new Date().toISOString(),
   };
+  users.push(user); // demo: so the admin can see the new account
   saveSession(user);
   return user;
 }
