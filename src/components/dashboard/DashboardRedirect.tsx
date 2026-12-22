@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import useAuth from "@/hooks/useAuth";
+import Spinner from "@/components/feedback/Spinner";
 
 export default function DashboardRedirect() {
   const router = useRouter();
@@ -13,9 +14,5 @@ export default function DashboardRedirect() {
     router.replace(user ? `/dashboard/${user.role}` : "/login?redirect=/dashboard");
   }, [isReady, user, router]);
 
-  return (
-    <div className="flex min-h-screen items-center justify-center">
-      <span className="loading loading-spinner loading-lg text-primary" />
-    </div>
-  );
+  return <Spinner label="Opening your dashboard..." />;
 }
