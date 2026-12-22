@@ -22,6 +22,23 @@ export function formatDate(date: string): string {
   });
 }
 
+// A Date -> "2026-12-28" (in the user's own time zone)
+export function toDateKey(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+// Today and the next days, e.g. 7 days -> [today, tomorrow, ...]
+export function getNextDays(count: number): Date[] {
+  return Array.from({ length: count }, (_, index) => {
+    const day = new Date();
+    day.setDate(day.getDate() + index);
+    return day;
+  });
+}
+
 // Which daisyUI badge color each booking status uses
 export const statusBadge: Record<BookingStatus, string> = {
   pending: "badge-warning",
