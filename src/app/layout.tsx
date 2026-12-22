@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
+import { Toaster } from "sonner";
 import "./globals.css";
 
 // One font for the whole site
@@ -18,6 +19,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" data-theme="turfbook">
       <body className={`${jakarta.className} min-h-screen flex flex-col antialiased`}>
         {children}
+        {/* Shows small pop-up messages (toast.success / toast.error) anywhere in the app */}
+        <Toaster theme="dark" position="top-center" richColors />
       </body>
     </html>
   );
