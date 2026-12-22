@@ -3,6 +3,8 @@
 // GET /api/turfs?search=...&category=...&sort=...&page=... and the SERVER will do
 // the search, filter, sort and pagination. The pages that use it will not change.
 import { turfs } from "@/data/turfs";
+import { bookings } from "@/data/bookings";
+import type { TurfInput } from "@/lib/validations";
 import type { Turf } from "@/types";
 
 export const PAGE_SIZE = 6; // turfs per page
@@ -82,4 +84,54 @@ export function getAreas(): string[] {
 export async function getTurfById(id: string): Promise<Turf | undefined> {
   await wait(300);
   return turfs.find((turf) => turf._id === id);
+}
+
+// ---------- Owner: my turfs (Create, Read, Update, Delete) ----------
+// Real API: GET/POST /turfs/my, PATCH/DELETE /turfs/:id
+// The server takes the owner id from the JWT and checks it on every change (ownership check).
+// Demo note: changes live in memory until the page reloads.
+
+// Only the owner of a turf may change it
+function findOwnTurf(turfId: string, ownerId: string): Turf {
+  const turf = turfs.find((t) => t._id === turfId);
+  if (!turf) throw new Error("Turf not found");
+  if (turf.ownerId !== ownerId) throw new Error("You can only change your own turfs");
+  return turf;
+}
+
+export async function getMyTurfs(ownerId: string): Promise<Turf[]> {
+  await wait(500);
+  return turfs.filter((t) => t.ownerId === ownerId);
+}
+
+export async function getMyTurf(turfId: string, ownerId: string): Promise<Turf> {
+  await wait(300);
+  return findOwnTurf(turfId, ownerId);
+}
+
+export async function createTurf(data: TurfInput, ownerId: string): Promise<Turf> {
+  await wait(800);
+  const turf: Turf = { ...data, _id: `t${Date.now()}`, rating: 0, ownerId };
+  turfs.push(turf);
+  return turf;
+}
+
+export async function updateTurf(turfId: string, data: TurfInput, ownerId: string): Promise<Turf> {
+  await wait(800);
+  const turf = findOwnTurf(turfId, ownerId);
+  Object.assign(turf, data); // ownerId, rating and _id stay the same
+  return turf;
+}
+
+// Business rule: a turf with upcoming active bookings can't be deleted (players already paid)
+export async function deleteTurf(turfId: string, ownerId: string): Promise<void> {
+  await wait(800);
+  findOwnTurf(turfId, ownerId);
+  const hasActiveBookings = bookings.some(
+    (b) => b.turfId === turfId && (b.status === "paid" || b.status === "approved"),
+  );
+  if (hasActiveBookings) {
+    throw new Error("This turf has paid or approved bookings. Finish or cancel them first.");
+  }
+  turfs.splice(turfs.findIndex((t) => t._id === turfId), 1);
 }

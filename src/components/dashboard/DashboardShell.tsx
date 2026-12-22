@@ -26,7 +26,11 @@ export default function DashboardShell({ role, children }: { role: Role; childre
   }, [isReady, user, pathname, router]);
 
   const menu = dashboardMenus[role];
-  const pageTitle = menu.find((item) => item.href === pathname)?.label ?? "Dashboard";
+  // A link is active on its own page and on pages inside it (/turfs/new is inside /turfs).
+  // The first link (Overview) only matches exactly, or it would match every page.
+  const isActiveLink = (href: string) =>
+    pathname === href || (href !== menu[0].href && pathname.startsWith(`${href}/`));
+  const pageTitle = menu.find((item) => isActiveLink(item.href))?.label ?? "Dashboard";
 
   // Closes the mobile drawer after a link is clicked
   function closeDrawer() {
@@ -78,7 +82,7 @@ export default function DashboardShell({ role, children }: { role: Role; childre
 
           <ul className="mt-6 flex flex-col gap-1">
             {menu.map((item) => {
-              const isActive = pathname === item.href;
+              const isActive = isActiveLink(item.href);
               return (
                 <li key={item.href} className="relative">
                   {/* Green bar that slides to the active link */}

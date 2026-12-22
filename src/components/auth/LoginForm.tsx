@@ -65,7 +65,8 @@ export default function LoginForm() {
       <div className="divider text-sm text-base-content/50">or log in with email</div>
 
       {/* noValidate = turn off the browser's own checks, zod does the checking */}
-      <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
+      {/* method="post": if someone submits before the page is ready, the password never goes into the URL */}
+      <form method="post" onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
         <div>
           <label className={`input w-full ${errors.email ? "input-error" : ""}`}>
             <Mail size={18} className="text-base-content/50" />

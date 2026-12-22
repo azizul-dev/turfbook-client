@@ -1,7 +1,7 @@
 // Every booking call to the server lives here. Right now it uses demo data.
 import { bookings, payments } from "@/data/bookings";
 import { turfs } from "@/data/turfs";
-import type { Booking, Payment, PaymentStatus } from "@/types";
+import type { Booking, BookingStatus, Payment, PaymentStatus } from "@/types";
 
 // A booked slot: which day and which hour
 export interface BookedSlot {
@@ -131,4 +131,80 @@ export async function cancelBooking(bookingId: string, customerId: string): Prom
 
 export function canCancel(booking: Booking): boolean {
   return booking.status === "pending" || booking.status === "paid";
+}
+
+// ---------- Owner: booking requests ----------
+
+// Bookings made on the owner's turfs, newest date first
+export async function getOwnerBookings(ownerId: string): Promise<BookingWithPayment[]> {
+  await wait(600);
+  const myTurfIds = turfs.filter((t) => t.ownerId === ownerId).map((t) => t._id);
+  return bookings
+    .filter((booking) => myTurfIds.includes(booking.turfId))
+    .map((booking): BookingWithPayment => ({ ...booking, paymentStatus: paymentOf(booking._id)?.status ?? "unpaid" }))
+    .sort((a, b) => b.date.localeCompare(a.date) || b.startHour - a.startHour);
+}
+
+// The status flow. An owner can only move a booking along these arrows:
+//   paid -> approved      (accept the request)
+//   paid -> cancelled     (reject it, the player gets a refund)
+//   approved -> completed (the game is over)
+export const ownerActions: Partial<Record<BookingStatus, BookingStatus[]>> = {
+  paid: ["approved", "cancelled"],
+  approved: ["completed"],
+};
+
+// Has the hour of this booking already ended? (Dhaka time)
+export function isGameOver(booking: Booking): boolean {
+  const { today, hour } = nowInDhaka();
+  return booking.date < today || (booking.date === today && booking.startHour + 1 <= hour);
+}
+
+// Real API: PATCH /bookings/:id/status  (checks the turf belongs to the owner in the JWT)
+export async function updateBookingStatus(bookingId: string, ownerId: string, next: BookingStatus): Promise<void> {
+  await wait(700);
+  const booking = bookings.find((b) => b._id === bookingId);
+  const turf = turfs.find((t) => t._id === booking?.turfId);
+  if (!booking || !turf || turf.ownerId !== ownerId) throw new Error("Booking not found");
+
+  const allowed = ownerActions[booking.status] ?? [];
+  if (!allowed.includes(next)) throw new Error(`Can't change a ${booking.status} booking to ${next}`);
+  if (next === "completed" && !isGameOver(booking)) {
+    throw new Error("You can mark it completed after the game is over");
+  }
+
+  if (next === "cancelled") {
+    const payment = paymentOf(bookingId);
+    if (payment) payment.status = "refunded";
+  }
+  booking.status = next;
+}
+
+// Numbers for the owner overview
+export interface OwnerStats {
+  turfCount: number;
+  totalBookings: number;
+  waitingApproval: number;
+  income: number;
+  incomeByTurf: { name: string; income: number }[];
+}
+
+export async function getOwnerStats(ownerId: string): Promise<OwnerStats> {
+  await wait(600);
+  const myTurfs = turfs.filter((t) => t.ownerId === ownerId);
+  const myBookings = bookings.filter((b) => myTurfs.some((t) => t._id === b.turfId));
+  // Money only counts when the payment went through and was not refunded
+  const earned = (turfId: string) =>
+    myBookings
+      .filter((b) => b.turfId === turfId && paymentOf(b._id)?.status === "succeeded")
+      .reduce((sum, b) => sum + b.amount, 0);
+
+  const incomeByTurf = myTurfs.map((t) => ({ name: t.name, income: earned(t._id) }));
+  return {
+    turfCount: myTurfs.length,
+    totalBookings: myBookings.filter((b) => b.status !== "cancelled").length,
+    waitingApproval: myBookings.filter((b) => b.status === "paid").length,
+    income: incomeByTurf.reduce((sum, t) => sum + t.income, 0),
+    incomeByTurf: incomeByTurf.sort((a, b) => b.income - a.income),
+  };
 }

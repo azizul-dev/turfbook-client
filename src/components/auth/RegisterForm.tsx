@@ -55,7 +55,8 @@ export default function RegisterForm() {
 
       <div className="divider text-sm text-base-content/50">or sign up with email</div>
 
-      <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
+      {/* method="post": if someone submits before the page is ready, the password never goes into the URL */}
+      <form method="post" onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
         {/* Role choice: two clickable cards */}
         <div className="grid grid-cols-2 gap-3">
           {roles.map((role) => {
