@@ -173,7 +173,7 @@ export default function BookingPanel({ turf, bookedSlots }: { turf: Turf; booked
       )}
 
       <p className="mt-3 flex items-center justify-center gap-1 text-xs text-base-content/50">
-        <ShieldCheck size={14} /> Your slot is held only after payment is verified
+        <ShieldCheck size={14} /> Your booking is confirmed only after payment is verified
       </p>
     </div>
   );

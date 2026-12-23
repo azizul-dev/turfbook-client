@@ -85,7 +85,7 @@ export default async function TurfDetails({ id }: { id: string }) {
             <h3 className="font-semibold text-accent">Booking rules</h3>
             <ul className="mt-2 list-inside list-disc space-y-1 text-sm text-base-content/70">
               <li>One booking is one hour.</li>
-              <li>Pay online to hold your slot. Unpaid bookings do not block the slot.</li>
+              <li>We hold your slot for 30 minutes while you pay. If you don't pay, it is freed again.</li>
               <li>The owner approves your booking after payment.</li>
               <li>A booked slot can not be booked again by anyone else.</li>
             </ul>
