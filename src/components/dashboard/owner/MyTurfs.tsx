@@ -17,7 +17,7 @@ import LoadError from "../LoadError";
 export default function MyTurfs() {
   const { user } = useAuth();
   const userId = user?._id ?? "";
-  const { data: turfs, isLoading, error, reload } = useData(() => getMyTurfs(userId), userId);
+  const { data: turfs, isLoading, error, reload } = useData(() => getMyTurfs(), userId);
   const [toDelete, setToDelete] = useState<Turf | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
@@ -25,7 +25,7 @@ export default function MyTurfs() {
     if (!toDelete) return;
     setIsDeleting(true);
     try {
-      await deleteTurf(toDelete._id, userId);
+      await deleteTurf(toDelete._id);
       toast.success(`${toDelete.name} deleted`);
       setToDelete(null);
       reload();

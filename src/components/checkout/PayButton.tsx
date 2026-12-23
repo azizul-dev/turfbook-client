@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import { Lock } from "lucide-react";
 import { FaCcMastercard, FaCcStripe, FaCcVisa } from "react-icons/fa";
@@ -12,7 +11,6 @@ import { formatPrice } from "@/lib/utils";
 
 // Who is booking + the "Pay" button
 export default function PayButton({ slot, amount }: { slot: SlotRequest; amount: number }) {
-  const router = useRouter();
   const { user } = useAuth();
   const [isPaying, setIsPaying] = useState(false);
 
@@ -20,7 +18,7 @@ export default function PayButton({ slot, amount }: { slot: SlotRequest; amount:
     setIsPaying(true);
     try {
       const { url } = await startCheckout(slot);
-      router.push(url); // real version: Stripe's payment page
+      window.location.assign(url); // Stripe's own payment page (another website, so not router.push)
     } catch (error) {
       toast.error((error as Error).message);
       setIsPaying(false);
@@ -57,7 +55,7 @@ export default function PayButton({ slot, amount }: { slot: SlotRequest; amount:
       >
         {isPaying ? (
           <>
-            <span className="loading loading-spinner" /> Checking your slot...
+            <span className="loading loading-spinner" /> Opening Stripe...
           </>
         ) : (
           <>

@@ -18,7 +18,7 @@ export default function CustomerOverview() {
 
   // Bookings and payments load together
   const { data, isLoading, error, reload } = useData(
-    () => Promise.all([getMyBookings(userId), getMyPayments(userId)]),
+    () => Promise.all([getMyBookings(), getMyPayments()]),
     userId,
   );
 

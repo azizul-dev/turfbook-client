@@ -1,8 +1,8 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { getSessionUser, subscribeToSession } from "@/lib/session";
-import { logoutUser } from "@/services/auth";
+import { logoutUser, syncSession } from "@/services/auth";
 
 const noop = () => () => {};
 
@@ -12,6 +12,11 @@ const noop = () => () => {};
 export default function useAuth() {
   const user = useSyncExternalStore(subscribeToSession, getSessionUser, () => null);
   const isReady = useSyncExternalStore(noop, () => true, () => false);
+
+  // Check once with the server that the saved user is still valid
+  useEffect(() => {
+    syncSession();
+  }, []);
 
   return { user, isReady, logout: logoutUser };
 }

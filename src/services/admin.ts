@@ -1,65 +1,43 @@
-// Every admin call to the server lives here. Right now it uses demo data.
-// Real API: all routes below sit behind verifyToken + verifyAdmin on the server,
-// so only a logged-in admin can call them.
-import { users } from "@/data/users";
-import { turfs } from "@/data/turfs";
-import { bookings, payments } from "@/data/bookings";
+// Every admin call to the server lives here.
+// On the server all of these are behind verifyToken + verifyAdmin.
+import { api } from "@/lib/api";
 import type { Booking, BookingStatus, Payment, Role, User, UserStatus } from "@/types";
-
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
-// ---------- Users ----------
 
 export interface UserQuery {
   search?: string;
   role?: Role | "all";
 }
 
-// GET /admin/users?search=...&role=...
+// GET /api/admin/users?search=&role=
 export async function getUsers({ search = "", role = "all" }: UserQuery): Promise<User[]> {
-  await wait(500);
-  const text = search.trim().toLowerCase();
-  return users
-    .filter((u) => role === "all" || u.role === role)
-    .filter((u) => !text || u.name.toLowerCase().includes(text) || u.email.toLowerCase().includes(text));
+  const params = new URLSearchParams({ search, role });
+  const { users } = await api<{ users: User[] }>(`/admin/users?${params.toString()}`);
+  return users;
 }
 
-// An admin can't change or block themself (so the site never loses its last admin by mistake)
-function findOtherUser(userId: string, adminId: string): User {
-  if (userId === adminId) throw new Error("You can't change your own account");
-  const user = users.find((u) => u._id === userId);
-  if (!user) throw new Error("User not found");
-  return user;
+// PATCH /api/admin/users/:id/role  (the server refuses changes to your own account)
+export async function updateUserRole(userId: string, role: Role): Promise<void> {
+  await api(`/admin/users/${userId}/role`, { method: "PATCH", body: { role } });
 }
 
-// PATCH /admin/users/:id/role
-export async function updateUserRole(userId: string, role: Role, adminId: string): Promise<void> {
-  await wait(600);
-  findOtherUser(userId, adminId).role = role;
+// PATCH /api/admin/users/:id/status  (a blocked user can't log in or call any private API)
+export async function updateUserStatus(userId: string, status: UserStatus): Promise<void> {
+  await api(`/admin/users/${userId}/status`, { method: "PATCH", body: { status } });
 }
 
-// PATCH /admin/users/:id/status   (a blocked user can't log in, see services/auth.ts)
-export async function updateUserStatus(userId: string, status: UserStatus, adminId: string): Promise<void> {
-  await wait(600);
-  findOtherUser(userId, adminId).status = status;
-}
-
-// ---------- Bookings and payments ----------
-
-// GET /admin/bookings
+// GET /api/admin/bookings
 export async function getAllBookings(): Promise<Booking[]> {
-  await wait(500);
-  return [...bookings].sort((a, b) => b.date.localeCompare(a.date) || b.startHour - a.startHour);
+  const { bookings } = await api<{ bookings: Booking[] }>("/admin/bookings");
+  return bookings;
 }
 
-// GET /admin/payments
+// GET /api/admin/payments
 export async function getAllPayments(): Promise<Payment[]> {
-  await wait(500);
-  return [...payments].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const { payments } = await api<{ payments: Payment[] }>("/admin/payments");
+  return payments;
 }
 
-// ---------- Overview ----------
-
+// Numbers for the admin overview
 export interface AdminStats {
   users: number;
   owners: number;
@@ -71,22 +49,7 @@ export interface AdminStats {
   newestUsers: User[];
 }
 
-// GET /admin/stats
+// GET /api/admin/stats
 export async function getAdminStats(): Promise<AdminStats> {
-  await wait(600);
-  const sum = (list: Payment[]) => list.reduce((total, p) => total + p.amount, 0);
-  const statuses: BookingStatus[] = ["pending", "paid", "approved", "completed", "cancelled"];
-  return {
-    users: users.length,
-    owners: users.filter((u) => u.role === "owner").length,
-    turfs: turfs.length,
-    bookings: bookings.length,
-    revenue: sum(payments.filter((p) => p.status === "succeeded")),
-    refunded: sum(payments.filter((p) => p.status === "refunded")),
-    bookingsByStatus: statuses.map((status) => ({
-      status,
-      count: bookings.filter((b) => b.status === status).length,
-    })),
-    newestUsers: [...users].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 4),
-  };
+  return api<AdminStats>("/admin/stats");
 }

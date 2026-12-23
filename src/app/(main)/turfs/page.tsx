@@ -24,7 +24,7 @@ export default function TurfsPage({ searchParams }: PageProps<"/turfs">) {
 
       {/* The filter bar and the list read the URL, so each sits inside a Suspense */}
       <Suspense fallback={<div className="h-20 border-y border-base-300" />}>
-        <TurfFilters areas={getAreas()} />
+        <FiltersWithAreas />
       </Suspense>
 
       <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
@@ -34,6 +34,12 @@ export default function TurfsPage({ searchParams }: PageProps<"/turfs">) {
       </section>
     </>
   );
+}
+
+// The area list comes from the server, then the filter bar shows it
+async function FiltersWithAreas() {
+  const areas = await getAreas();
+  return <TurfFilters areas={areas} />;
 }
 
 // Reads ?search=...&category=... from the URL and passes them to the list

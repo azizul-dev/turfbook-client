@@ -1,17 +1,13 @@
-// Demo login session, kept in the browser.
+// Login session in the browser.
 //
-// How it will work with the backend:
-// the server sends the JWT in an httpOnly cookie named "token". JavaScript can not read that cookie
+// The server sends the JWT in an httpOnly cookie named "token". JavaScript can't read that cookie
 // (safe from XSS), but the browser sends it with every request, and src/proxy.ts can see it.
 //
-// Until the backend is ready we copy that idea:
-// - a cookie named "token" (so src/proxy.ts can guard private pages the same way)
-// - the user's name, email and role in localStorage (so the navbar can show who is logged in)
+// JavaScript only keeps the user's public info (name, photo, role) in localStorage,
+// so the navbar can show who is logged in. Logging in/out on the server updates both.
 import type { User } from "@/types";
 
 const USER_KEY = "turfbook_user";
-const TOKEN_COOKIE = "token";
-const SEVEN_DAYS = 60 * 60 * 24 * 7; // in seconds
 
 // Components that show the user listen here, so they update right after login or logout
 const listeners = new Set<() => void>();
@@ -22,13 +18,12 @@ function notifyListeners() {
 
 export function saveSession(user: User) {
   localStorage.setItem(USER_KEY, JSON.stringify(user));
-  document.cookie = `${TOKEN_COOKIE}=demo-${user._id}; path=/; max-age=${SEVEN_DAYS}; samesite=lax`;
   notifyListeners();
 }
 
 export function clearSession() {
+  if (localStorage.getItem(USER_KEY) === null) return; // already logged out
   localStorage.removeItem(USER_KEY);
-  document.cookie = `${TOKEN_COOKIE}=; path=/; max-age=0`;
   notifyListeners();
 }
 

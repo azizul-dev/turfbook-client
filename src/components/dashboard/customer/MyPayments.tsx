@@ -11,7 +11,7 @@ import LoadError from "../LoadError";
 export default function MyPayments() {
   const { user } = useAuth();
   const userId = user?._id ?? "";
-  const { data: payments, isLoading, error, reload } = useData(() => getMyPayments(userId), userId);
+  const { data: payments, isLoading, error, reload } = useData(() => getMyPayments(), userId);
 
   if (!user || isLoading) return <div className="skeleton h-80 w-full" />;
   if (error || !payments) return <LoadError message={error ?? "Could not load payments"} onRetry={reload} />;

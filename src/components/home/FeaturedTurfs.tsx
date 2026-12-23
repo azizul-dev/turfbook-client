@@ -6,19 +6,14 @@ import { ArrowRight } from "lucide-react";
 import SectionTitle from "@/components/ui/SectionTitle";
 import ShineButton from "@/components/ui/ShineButton";
 import TurfCard from "@/components/turf/TurfCard";
-import { turfs } from "@/data/turfs";
+import type { Turf } from "@/types";
 
 const tabs = ["All", "Football", "Cricket", "Badminton"];
 
-export default function FeaturedTurfs() {
-  const [activeTab, setActiveTab] = useState("All");
-
-  // 1. keep only the selected sport, 2. best rating first, 3. show max 6
-  // [...] makes a copy so we don't change the original list
-  const shownTurfs = [...turfs]
-    .filter((turf) => activeTab === "All" || turf.category === activeTab)
-    .sort((a, b) => b.rating - a.rating)
-    .slice(0, 6);
+// turfsByTab: the 6 best-rated turfs for each tab, loaded on the server (see HomeTurfs.tsx)
+export default function FeaturedTurfs({ turfsByTab }: { turfsByTab: Record<string, Turf[]> }) {
+  const [activeTab, setActiveTab] = useState<string>("All");
+  const shownTurfs = turfsByTab[activeTab] ?? [];
 
   return (
     <section className="bg-base-200/50 py-20">
@@ -52,6 +47,10 @@ export default function FeaturedTurfs() {
             ))}
           </div>
         </div>
+
+        {shownTurfs.length === 0 && (
+          <p className="mt-10 text-center text-base-content/60">No turfs to show right now.</p>
+        )}
 
         {/* Cards. "layout" makes cards slide to their new place when the tab changes. */}
         <motion.div layout className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

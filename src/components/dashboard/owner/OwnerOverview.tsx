@@ -14,7 +14,7 @@ import IncomeChart from "./IncomeChart";
 export default function OwnerOverview() {
   const { user } = useAuth();
   const userId = user?._id ?? "";
-  const { data: stats, isLoading, error, reload } = useData(() => getOwnerStats(userId), userId);
+  const { data: stats, isLoading, error, reload } = useData(() => getOwnerStats(), userId);
 
   if (!user || isLoading) return <DashboardSkeleton />;
   if (error || !stats) return <LoadError message={error ?? "Could not load your stats"} onRetry={reload} />;

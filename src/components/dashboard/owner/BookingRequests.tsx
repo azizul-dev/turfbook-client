@@ -26,7 +26,7 @@ const tabs: { value: "all" | BookingStatus; label: string }[] = [
 export default function BookingRequests() {
   const { user } = useAuth();
   const userId = user?._id ?? "";
-  const { data: bookings, isLoading, error, reload } = useData(() => getOwnerBookings(userId), userId);
+  const { data: bookings, isLoading, error, reload } = useData(() => getOwnerBookings(), userId);
 
   const [tab, setTab] = useState<"all" | BookingStatus>("paid");
   const [workingId, setWorkingId] = useState<string | null>(null); // row whose button is loading
@@ -35,7 +35,7 @@ export default function BookingRequests() {
   async function changeStatus(booking: BookingWithPayment, next: BookingStatus) {
     setWorkingId(booking._id);
     try {
-      await updateBookingStatus(booking._id, userId, next);
+      await updateBookingStatus(booking._id, next);
       const messages: Partial<Record<BookingStatus, string>> = {
         approved: `Approved. ${booking.customerName} will see it in their bookings.`,
         cancelled: "Rejected. The player gets a full refund.",

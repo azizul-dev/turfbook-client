@@ -12,7 +12,7 @@ export default function EditTurf() {
   const { id } = useParams<{ id: string }>();
   const { user } = useAuth();
   const userId = user?._id ?? "";
-  const { data: turf, isLoading, error, reload } = useData(() => getMyTurf(id, userId), `${id}-${userId}`);
+  const { data: turf, isLoading, error, reload } = useData(() => getMyTurf(id), `${id}-${userId}`);
 
   if (!user || isLoading) return <div className="skeleton h-125 w-full" />;
   if (error || !turf) return <LoadError message={error ?? "Turf not found"} onRetry={reload} />;

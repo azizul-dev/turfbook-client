@@ -18,7 +18,7 @@ const filters: ("all" | BookingStatus)[] = ["all", "pending", "paid", "approved"
 export default function MyBookings() {
   const { user } = useAuth();
   const userId = user?._id ?? "";
-  const { data: bookings, isLoading, error, reload } = useData(() => getMyBookings(userId), userId);
+  const { data: bookings, isLoading, error, reload } = useData(() => getMyBookings(), userId);
 
   const [filter, setFilter] = useState<"all" | BookingStatus>("all");
   const [toCancel, setToCancel] = useState<BookingWithPayment | null>(null); // booking in the pop-up
@@ -28,7 +28,7 @@ export default function MyBookings() {
     if (!toCancel) return;
     setIsCancelling(true);
     try {
-      await cancelBooking(toCancel._id, userId);
+      await cancelBooking(toCancel._id);
       toast.success(toCancel.paymentStatus === "succeeded" ? "Booking cancelled. Your refund is on the way." : "Booking cancelled");
       setToCancel(null);
       reload();

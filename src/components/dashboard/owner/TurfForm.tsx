@@ -48,10 +48,10 @@ export default function TurfForm({ turf }: { turf?: Turf }) {
     if (!user) return;
     try {
       if (turf) {
-        await updateTurf(turf._id, data, user._id);
+        await updateTurf(turf._id, data);
         toast.success("Turf updated");
       } else {
-        await createTurf(data, user._id);
+        await createTurf(data);
         toast.success("Turf added");
       }
       router.push("/dashboard/owner/turfs");

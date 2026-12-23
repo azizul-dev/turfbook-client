@@ -5,7 +5,6 @@ import { GiCricketBat, GiShuttlecock, GiSoccerBall } from "react-icons/gi";
 import FadeIn from "@/components/ui/FadeIn";
 import SectionTitle from "@/components/ui/SectionTitle";
 import TiltCard from "@/components/ui/TiltCard";
-import { turfs } from "@/data/turfs";
 
 const photo = (id: string) => `https://images.unsplash.com/photo-${id}?w=1000&q=75`;
 
@@ -34,7 +33,8 @@ const categories = [
   },
 ];
 
-export default function Categories() {
+// counts: how many turfs each sport has, e.g. { Football: 5 }. Missing while loading.
+export default function Categories({ counts }: { counts?: Record<string, number> }) {
   return (
     <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
       <SectionTitle
@@ -46,8 +46,7 @@ export default function Categories() {
       {/* Bento grid: Football is the big tile on the left, the other two stack on the right */}
       <div className="mt-12 grid gap-5 md:grid-cols-3 md:grid-rows-2">
         {categories.map((category, index) => {
-          // Count how many turfs we have for this sport
-          const count = turfs.filter((turf) => turf.category === category.name).length;
+          const count = counts?.[category.name];
 
           return (
             <FadeIn
@@ -85,7 +84,11 @@ export default function Categories() {
                       {category.name}
                     </h3>
                     <p className="mt-1 text-white/70">{category.text}</p>
-                    <span className="badge badge-accent mt-3">{count} places</span>
+                    {count !== undefined && (
+                      <span className="badge badge-accent mt-3">
+                        {count} {count === 1 ? "place" : "places"}
+                      </span>
+                    )}
                   </div>
                 </Link>
               </TiltCard>

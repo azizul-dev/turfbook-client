@@ -43,11 +43,11 @@ export default function ManageUsers() {
     setIsSaving(true);
     try {
       if (change.type === "role") {
-        await updateUserRole(change.user._id, change.role, me._id);
+        await updateUserRole(change.user._id, change.role);
         toast.success(`${change.user.name} is now ${withArticle(change.role)}`);
       } else {
         const next = change.user.status === "active" ? "blocked" : "active";
-        await updateUserStatus(change.user._id, next, me._id);
+        await updateUserStatus(change.user._id, next);
         toast.success(`${change.user.name} is ${next === "blocked" ? "blocked" : "active again"}`);
       }
       setChange(null);
