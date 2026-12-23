@@ -10,12 +10,12 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return [{ source: "/api/:path*", destination: `${API_URL}/api/:path*` }];
   },
-  // Allow turf photos from Unsplash in <Image />
+  // Which image hosts <Image /> may load from
   images: {
     remotePatterns: [
-      { protocol: "https", hostname: "images.unsplash.com" },
-      { protocol: "https", hostname: "i.pravatar.cc" }, // demo user photos
-      { protocol: "https", hostname: "lh3.googleusercontent.com" }, // Google profile photos
+      // Owners can use a photo from any https website, so any https host is allowed.
+      // (A host missing here would crash every page that shows that turf.)
+      { protocol: "https", hostname: "**" },
     ],
   },
   partialPrefetching: true,

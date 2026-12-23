@@ -64,7 +64,7 @@ export default function MyTurfs() {
           {turfs.map((turf) => (
             <div key={turf._id} className="overflow-hidden rounded-box border border-base-300 bg-base-200 transition hover:border-primary/50">
               <div className="relative aspect-video">
-                <Image src={turf.image} alt={turf.name} fill sizes="(min-width: 1280px) 30vw, (min-width: 640px) 50vw, 100vw" className="object-cover" unoptimized={!turf.image.includes("images.unsplash.com")} />
+                <Image src={turf.image} alt={turf.name} fill sizes="(min-width: 1280px) 30vw, (min-width: 640px) 50vw, 100vw" className="object-cover" />
                 <span className="badge badge-primary absolute left-3 top-3">{turf.category}</span>
                 <span className="badge absolute right-3 top-3 gap-1 border-0 bg-base-100/80">
                   <Star size={12} className="fill-accent text-accent" /> {turf.rating || "New"}
