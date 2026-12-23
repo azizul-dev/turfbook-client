@@ -23,7 +23,7 @@ export default function TurfCard({ turf }: { turf: Turf }) {
           <div className="absolute inset-0 bg-linear-to-t from-base-200 to-transparent opacity-60" />
           <span className="badge badge-primary absolute left-3 top-3">{turf.category}</span>
           <span className="badge absolute right-3 top-3 gap-1 border-none bg-base-100/80 backdrop-blur">
-            <Star size={12} className="fill-accent text-accent" /> {turf.rating}
+            <Star size={12} className="fill-accent text-accent" /> {turf.rating > 0 ? turf.rating : "New"}
           </span>
           {/* Price tag on the photo */}
           <span className="absolute bottom-3 left-3 rounded-full bg-base-100/80 px-3 py-1 text-sm backdrop-blur">

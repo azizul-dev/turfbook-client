@@ -21,7 +21,7 @@ const steps = [
   {
     icon: CreditCard,
     title: "Pay online",
-    text: "Pay securely with Stripe. Your slot is saved only after payment is verified.",
+    text: "Pay securely with Stripe. Your booking is confirmed only after the payment is verified.",
   },
   {
     icon: Trophy,

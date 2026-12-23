@@ -30,7 +30,7 @@ export default function CustomerOverview() {
 
   // Work out the numbers for the cards
   const upcoming = bookings
-    .filter((b) => b.date >= today && b.status !== "cancelled" && b.status !== "completed")
+    .filter((b) => b.date >= today && (b.status === "paid" || b.status === "approved")) // unpaid holds are not games yet
     .sort((a, b) => a.date.localeCompare(b.date) || a.startHour - b.startHour);
   const completed = bookings.filter((b) => b.status === "completed").length;
   const totalSpent = payments.filter((p) => p.status === "succeeded").reduce((sum, p) => sum + p.amount, 0);

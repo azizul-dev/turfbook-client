@@ -97,8 +97,9 @@ export async function getMyPayments(): Promise<Payment[]> {
 // PATCH /api/bookings/:id/cancel
 // Business rule (checked on the server): only your own booking, only while "pending" or "paid",
 // and before the game starts. A paid booking is refunded through Stripe.
-export async function cancelBooking(bookingId: string): Promise<void> {
-  await api(`/bookings/${bookingId}/cancel`, { method: "PATCH" });
+export async function cancelBooking(bookingId: string): Promise<Booking> {
+  const { booking } = await api<{ booking: Booking }>(`/bookings/${bookingId}/cancel`, { method: "PATCH" });
+  return booking;
 }
 
 // Show the Cancel button? (The server decides for real.)

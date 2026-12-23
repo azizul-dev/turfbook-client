@@ -46,7 +46,7 @@ async function Checkout({ searchParams }: Pick<PageProps<"/checkout">, "searchPa
 
       <h1 className="mt-8 text-3xl font-extrabold sm:text-4xl">Confirm and pay</h1>
       <p className="mt-2 flex items-center gap-2 text-base-content/70">
-        <ShieldCheck size={18} className="text-primary" /> Your slot is saved only after the payment is verified.
+        <ShieldCheck size={18} className="text-primary" /> We hold your slot for 30 minutes while you pay. It is confirmed only after Stripe verifies the payment.
       </p>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-2">

@@ -35,7 +35,7 @@ export default async function TurfDetails({ id }: { id: string }) {
           <h1 className="mt-3 text-3xl font-extrabold text-white sm:text-5xl">{turf.name}</h1>
           <div className="mt-3 flex flex-wrap items-center gap-4 text-sm text-white/80">
             <span className="flex items-center gap-1">
-              <Star size={16} className="fill-accent text-accent" /> {turf.rating} rating
+              <Star size={16} className="fill-accent text-accent" /> {turf.rating > 0 ? `${turf.rating} rating` : "New turf"}
             </span>
             <span className="flex items-center gap-1">
               <MapPin size={16} className="text-primary" /> {turf.area}, Dhaka

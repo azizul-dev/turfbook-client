@@ -10,6 +10,7 @@ import { Building2, Eye, EyeOff, Lock, Mail, User, UserPlus, Users } from "lucid
 import { registerSchema, type RegisterInput } from "@/lib/validations";
 import { registerUser } from "@/services/auth";
 import GoogleButton from "./GoogleButton";
+import { safeRedirect } from "@/lib/session";
 
 // The two roles a person can pick when signing up
 const roles = [
@@ -22,6 +23,8 @@ export default function RegisterForm() {
   const searchParams = useSearchParams();
   // "List your turf" links here with ?role=owner, so we pre-select Owner
   const startRole = searchParams.get("role") === "owner" ? "owner" : "customer";
+  // Came from a private page (e.g. checkout)? Go back there after signing up.
+  const redirectTo = safeRedirect(searchParams.get("redirect")) || "";
 
   const [showPassword, setShowPassword] = useState(false);
 
@@ -43,7 +46,7 @@ export default function RegisterForm() {
     try {
       const user = await registerUser(data);
       toast.success(`Account created. Welcome, ${user.name}!`);
-      router.push(`/dashboard/${user.role}`);
+      router.push(redirectTo || `/dashboard/${user.role}`);
     } catch (error) {
       toast.error((error as Error).message);
     }
@@ -51,7 +54,7 @@ export default function RegisterForm() {
 
   return (
     <div className="space-y-6">
-      <GoogleButton />
+      <GoogleButton redirectTo={redirectTo} />
 
       <div className="divider text-sm text-base-content/50">or sign up with email</div>
 
@@ -128,7 +131,10 @@ export default function RegisterForm() {
 
       <p className="text-center text-sm text-base-content/70">
         Already have an account?{" "}
-        <Link href="/login" className="link link-primary font-semibold">
+        <Link
+          href={redirectTo ? `/login?redirect=${encodeURIComponent(redirectTo)}` : "/login"}
+          className="link link-primary font-semibold"
+        >
           Log in
         </Link>
       </p>

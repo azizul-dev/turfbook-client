@@ -120,7 +120,10 @@ export default function LoginForm() {
 
       <p className="text-center text-sm text-base-content/70">
         New to TurfBook?{" "}
-        <Link href="/register" className="link link-primary font-semibold">
+        <Link
+          href={redirectTo ? `/register?redirect=${encodeURIComponent(redirectTo)}` : "/register"}
+          className="link link-primary font-semibold"
+        >
           Create an account
         </Link>
       </p>
